@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roleta SDR → Closer · Arck1Pro</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #0a0a0b;
+      --surface: #111113;
+      --surface2: #18181b;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #71717a;
+      --accent: #e4c97e;
+      --accent-dim: #2a2316;
+      --success: #4ade80;
+      --success-dim: #052e16;
+      --danger: #f87171;
+      --danger-dim: #2d0a0a;
+      --radius: 12px;
+      --font: 'DM Sans', sans-serif;
+      --mono: 'DM Mono', monospace;
+    }
+
+    html {
+      font-size: 16px
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      padding: 0;
+      overflow-x: hidden
+    }
+
+    /* ── Layout principal ──────────────────── */
+    .app {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 16px 48px
+    }
+
+    .header {
+      text-align: center;
+      padding: 24px 0 20px
+    }
+
+    .brand {
+      font-size: 11px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 8px
+    }
+
+    .title {
+      font-size: clamp(18px, 4vw, 26px);
+      font-weight: 300;
+      color: var(--text);
+      letter-spacing: -.02em
+    }
+
+    .title span {
+      color: var(--accent);
+      font-weight: 500
+    }
+
+    .divider {
+      width: 40px;
+      height: 1px;
+      background: var(--border);
+      margin: 16px auto 0
+    }
+
+    /* ── Grid de conteúdo (desktop: 2 colunas) ─ */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px
+    }
+
+    .col-left,
+    .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 16px
+    }
+
+    /* ── Aviso ─────────────────────────────── */
+    .warning-banner {
+      background: var(--accent-dim);
+      border: 1px solid #4a3b18;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px
+    }
+
+    .warning-icon {
+      font-size: 14px;
+      flex-shrink: 0;
+      margin-top: 1px
+    }
+
+    .warning-text {
+      font-size: 12px;
+      color: #c9a84c;
+      line-height: 1.5
+    }
+
+    .warning-text strong {
+      font-weight: 600;
+      color: var(--accent)
+    }
+
+    /* ── Labels ────────────────────────────── */
+    .section-label {
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 8px
+    }
+
+    /* ── Check-in ──────────────────────────── */
+    .checkin-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px
+    }
+
+    .checkin-grid {
+      display: grid;
+      gap: 8px
+    }
+
+    .closer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: border-color .2s;
+      gap: 8px
+    }
+
+    .closer-row.checked {
+      border-color: #2a3d2a
+    }
+
+    .closer-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+      flex-shrink: 0
+    }
+
+    .av-m { background: #1a2535; color: #5b96d4 }
+    .av-f { background: #251a2f; color: #a076c4 }
+    .av-j { background: #1a2523; color: #4db89a }
+
+    .closer-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .closer-pos {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .checkin-btn {
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      font-family: var(--font);
+      transition: all .15s;
+      display: inline-block;
+      flex-shrink: 0;
+      white-space: nowrap;
+      min-height: 36px
+    }
+
+    .checkin-btn.off {
+      background: transparent;
+      color: var(--muted)
+    }
+
+    .checkin-btn.off:hover {
+      border-color: var(--success);
+      color: var(--success)
+    }
+
+    .checkin-btn.on {
+      background: var(--success-dim);
+      border-color: #166534;
+      color: var(--success);
+      cursor: default;
+      pointer-events: none
+    }
+
+    .hora-aviso {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px
+    }
+
+    /* ── Status / Roleta ───────────────────── */
+    .status-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px
+    }
+
+    .roulette-display {
+      text-align: center;
+      padding: 4px 0 12px
+    }
+
+    .na-vez-label {
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px
+    }
+
+    .na-vez-name {
+      font-size: clamp(24px, 6vw, 36px);
+      font-weight: 300;
+      letter-spacing: -.03em;
+      color: var(--text);
+      margin-bottom: 8px;
+      transition: all .3s
+    }
+
+    .na-vez-name.empty {
+      color: var(--muted);
+      font-size: clamp(16px, 4vw, 20px)
+    }
+
+    .na-vez-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      font-family: var(--mono)
+    }
+
+    .badge-active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid #4a3b18
+    }
+
+    .badge-empty {
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border)
+    }
+
+    .queue-list {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px
+    }
+
+    .queue-label {
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .queue-item:last-child { border-bottom: none }
+
+    .q-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 500;
+      font-family: var(--mono);
+      flex-shrink: 0
+    }
+
+    .q-num.first { background: var(--accent); color: #0a0a0b }
+    .q-num.next  { background: var(--surface2); border: 1px solid var(--border); color: var(--muted) }
+
+    .q-name { font-size: 13px; color: var(--text); flex: 1 }
+    .q-time { font-size: 11px; font-family: var(--mono); color: var(--muted) }
+
+    /* ── Ação ──────────────────────────────── */
+    .action-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px
+    }
+
+    .action-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px
+    }
+
+    .action-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.5
+    }
+
+    .spin-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      background: var(--accent);
+      color: #0a0a0b;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font);
+      letter-spacing: -.01em;
+      transition: all .15s;
+      display: block;
+      min-height: 48px
+    }
+
+    .spin-btn:hover:not(:disabled) { opacity: .9; transform: translateY(-1px) }
+    .spin-btn:active:not(:disabled) { transform: translateY(0) }
+    .spin-btn:disabled { opacity: .3; cursor: not-allowed; transform: none }
+
+    .reset-btn {
+      width: 100%;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid #7f2020;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: all .15s;
+      display: block;
+      margin-top: 8px;
+      min-height: 40px
+    }
+
+    .reset-btn:hover { background: var(--danger-dim) }
+
+    /* ── Log ───────────────────────────────── */
+    .log-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px
+    }
+
+    .log-list { max-height: 160px; overflow-y: auto }
+
+    .log-item {
+      display: flex;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      align-items: flex-start
+    }
+
+    .log-item:last-child { border-bottom: none }
+
+    .log-time { font-family: var(--mono); color: var(--muted); flex-shrink: 0; padding-top: 1px }
+    .log-msg   { color: var(--text); line-height: 1.4; flex: 1 }
+    .log-name  { color: var(--accent); font-weight: 500 }
+
+    /* ── Sync dot ──────────────────────────── */
+    .sync-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 6px;
+      animation: pulse 2s infinite
+    }
+
+    .sync-dot.off { background: var(--muted); animation: none }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1 }
+      50%       { opacity: .4 }
+    }
+
+    /* ── Footer ────────────────────────────── */
+    .footer { text-align: center; margin-top: 12px }
+    .footer-text { font-size: 10px; color: var(--muted); font-family: var(--mono) }
+
+    /* ── Misc ──────────────────────────────── */
+    .empty-state { text-align: center; padding: 16px 0; color: var(--muted); font-size: 13px }
+
+    /* ── Modais ────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 360px;
+      width: 100%
+    }
+
+    .modal-title { font-size: 16px; font-weight: 500; margin-bottom: 8px; color: var(--text) }
+
+    .modal-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.5
+    }
+
+    .modal-btns { display: flex; gap: 8px }
+
+    .btn-confirm {
+      flex: 1;
+      padding: 12px;
+      background: var(--accent);
+      color: #0a0a0b;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font);
+      font-weight: 500;
+      font-size: 14px;
+      min-height: 44px
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 12px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: 14px;
+      min-height: 44px
+    }
+
+    .btn-danger { background: var(--danger); color: #fff }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE BREAKPOINTS
+    ══════════════════════════════════════════ */
+
+    /* Tablet → 2 colunas */
+    @media (min-width: 640px) {
+      .app { padding: 24px 24px 64px }
+
+      .content-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: start
+      }
+
+      .warning-banner { grid-column: 1 / -1 }
+      .log-section    { grid-column: 1 / -1 }
+
+      .header { padding: 32px 0 24px }
+
+      .log-list { max-height: 200px }
+    }
+
+    /* Desktop → conteúdo mais espaçoso */
+    @media (min-width: 900px) {
+      .app { padding: 32px 32px 80px }
+
+      .content-grid {
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 20px
+      }
+
+      .checkin-card,
+      .status-card,
+      .action-card,
+      .log-card { padding: 20px }
+
+      .na-vez-name { font-size: 38px }
+
+      .log-list { max-height: 240px }
+    }
+
+    /* Telas muito pequenas (< 360px) */
+    @media (max-width: 359px) {
+      .closer-name { font-size: 13px }
+      .checkin-btn { padding: 6px 10px; font-size: 11px }
+      .spin-btn    { font-size: 13px; padding: 12px }
+    }
+
+    /* Landscape em telas pequenas */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .header { padding: 12px 0 10px }
+      .app    { padding-top: 8px }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app">
+    <div class="header">
+      <div class="brand">Arck1Pro · Comercial</div>
+      <h1 class="title">Roleta de <span>Handoff</span></h1>
+      <div class="divider"></div>
+    </div>
+
+    <div class="content-grid">
+
+      <!-- Aviso (span full) -->
+      <div class="warning-banner">
+        <div class="warning-icon">⚠</div>
+        <div class="warning-text">
+          <strong>SDR: antes de atribuir a oportunidade, atualize a página!</strong><br>
+          Confirme quem está na vez antes de registrar no CRM.
+        </div>
+      </div>
+
+      <!-- Coluna esquerda -->
+      <div class="col-left">
+
+        <div>
+          <div class="section-label">Check-in dos closers</div>
+          <div class="checkin-card">
+            <div class="checkin-grid" id="checkin-grid">
+              <div class="empty-state">Carregando...</div>
+            </div>
+            <div class="hora-aviso" id="hora-aviso"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">Ação do SDR</div>
+          <div class="action-card">
+            <div class="action-title">Atribuir oportunidade</div>
+            <div class="action-sub" id="action-sub">Aguardando check-in dos closers.</div>
+            <button class="spin-btn" id="spin-btn" disabled onclick="confirmSpin()">Girar roleta →</button>
+            <button class="reset-btn" onclick="confirmReset()">↺ Resetar roleta do dia</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Coluna direita -->
+      <div class="col-right">
+
+        <div>
+          <div class="section-label"><span class="sync-dot" id="sync-dot"></span>Roleta ao vivo</div>
+          <div class="status-card">
+            <div class="roulette-display">
+              <div class="na-vez-label">Próximo closer</div>
+              <div class="na-vez-name empty" id="na-vez-name">—</div>
+              <div class="na-vez-badge badge-empty" id="na-vez-badge">aguardando</div>
+            </div>
+            <div id="queue-list"></div>
+          </div>
+        </div>
+
+        <div class="log-section">
+          <div class="section-label">Histórico do dia</div>
+          <div class="log-card">
+            <div class="log-list" id="log-list">
+              <div class="empty-state">Nenhuma atribuição ainda hoje.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div><!-- /content-grid -->
+
+    <div class="footer">
+      <div class="footer-text" id="sync-status">Armazenamento local</div>
+    </div>
+  </div>
+
+  <!-- MODAIS -->
+  <div class="modal-overlay" id="modal-spin" style="display:none">
+    <div class="modal">
+      <div class="modal-title">Confirmar atribuição</div>
+      <div class="modal-sub" id="modal-spin-text">Confirmar e girar a roleta?</div>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeModal('modal-spin')">Cancelar</button>
+        <button class="btn-confirm" onclick="executeSpin()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-reset" style="display:none">
+    <div class="modal">
+      <div class="modal-title">Resetar roleta?</div>
+      <div class="modal-sub">Apaga todos os check-ins e atribuições do dia. Use apenas no início do dia ou em caso de
+        erro.</div>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeModal('modal-reset')">Cancelar</button>
+        <button class="btn-confirm btn-danger" onclick="executeReset()">Resetar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CLOSERS = [
+      { id: 'marco',    name: 'Marco',    initials: 'MA', av: 'av-m' },
+      { id: 'fernanda', name: 'Fernanda', initials: 'FE', av: 'av-f' },
+      { id: 'julyano',  name: 'Julyano',  initials: 'JU', av: 'av-j' }
+    ];
+
+    const TODAY = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const STORAGE_KEY = 'arck1pro_roleta_' + TODAY;
+    let STATE = null;
+
+    // ── Estado inicial ─────────────────────────────────────────
+    function freshState() {
+      return { checkins: [], currentIndex: 0, log: [] };
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function fmt(ts) {
+      return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // ── localStorage ───────────────────────────────────────────
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : freshState();
+      } catch {
+        return freshState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+      document.getElementById('sync-status').textContent = 'Salvo localmente · ' + nowTime();
+    }
+
+    // Sincroniza entre abas abertas na mesma máquina
+    window.addEventListener('storage', e => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const incoming = JSON.parse(e.newValue);
+          if (JSON.stringify(incoming) !== JSON.stringify(STATE)) {
+            STATE = incoming;
+            renderAll();
+          }
+        } catch { /* ignorar */ }
+      }
+    });
+
+    // ── Check-in ───────────────────────────────────────────────
+    function doCheckin(id) {
+      const now = new Date();
+      if (now.getHours() < 8 || (now.getHours() === 8 && now.getMinutes() < 30)) {
+        alert('Check-in disponível somente a partir das 08h30.');
+        return;
+      }
+      if (STATE.checkins.find(x => x.id === id)) return;
+      STATE.checkins.push({ id, time: Date.now() });
+      saveState();
+      renderAll();
+    }
+
+    // ── Spin ───────────────────────────────────────────────────
+    function confirmSpin() {
+      if (!STATE.checkins.length) return;
+      const idx = STATE.currentIndex % STATE.checkins.length;
+      const c = CLOSERS.find(x => x.id === STATE.checkins[idx].id);
+      document.getElementById('modal-spin-text').textContent =
+        'Confirmar atribuição para ' + (c ? c.name : '—') + ' e girar a roleta?';
+      document.getElementById('modal-spin').style.display = 'flex';
+    }
+
+    function executeSpin() {
+      closeModal('modal-spin');
+      if (!STATE.checkins.length) return;
+      const idx = STATE.currentIndex % STATE.checkins.length;
+      const ci = STATE.checkins[idx];
+      const c = CLOSERS.find(x => x.id === ci.id);
+      STATE.log.push({ id: ci.id, name: c ? c.name : ci.id, time: Date.now() });
+      STATE.currentIndex = (STATE.currentIndex + 1) % STATE.checkins.length;
+      saveState();
+      renderAll();
+    }
+
+    function confirmReset() {
+      document.getElementById('modal-reset').style.display = 'flex';
+    }
+
+    function executeReset() {
+      closeModal('modal-reset');
+      STATE = freshState();
+      saveState();
+      renderAll();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    // ── Render ─────────────────────────────────────────────────
+    function renderAll() {
+      renderCheckins();
+      renderQueue();
+      renderLog();
+    }
+
+    function renderCheckins() {
+      const grid = document.getElementById('checkin-grid');
+      const now = new Date();
+      const after830 = now.getHours() > 8 || (now.getHours() === 8 && now.getMinutes() >= 30);
+
+      grid.innerHTML = CLOSERS.map(c => {
+        const ci = STATE.checkins.find(x => x.id === c.id);
+        const pos = ci ? STATE.checkins.indexOf(ci) + 1 : null;
+        return `
+        <div class="closer-row${ci ? ' checked' : ''}">
+          <div class="closer-info">
+            <div class="avatar ${c.av}">${c.initials}</div>
+            <div>
+              <div class="closer-name">${c.name}</div>
+              <div class="closer-pos">${ci ? '#' + pos + ' · ' + fmt(ci.time) : 'aguardando check-in'}</div>
+            </div>
+          </div>
+          ${ci
+            ? `<div class="checkin-btn on">✓ In</div>`
+            : `<button class="checkin-btn off" onclick="doCheckin('${c.id}')">Check-in</button>`
+          }
+        </div>`;
+      }).join('');
+
+      document.getElementById('hora-aviso').textContent =
+        after830 ? '' : 'Check-in disponível a partir das 08h30';
+    }
+
+    function renderQueue() {
+      const nameEl  = document.getElementById('na-vez-name');
+      const badgeEl = document.getElementById('na-vez-badge');
+      const queueEl = document.getElementById('queue-list');
+      const subEl   = document.getElementById('action-sub');
+      const spinBtn = document.getElementById('spin-btn');
+
+      if (!STATE.checkins.length) {
+        nameEl.textContent  = 'Nenhum closer';
+        nameEl.className    = 'na-vez-name empty';
+        badgeEl.textContent = 'aguardando check-in';
+        badgeEl.className   = 'na-vez-badge badge-empty';
+        queueEl.innerHTML   = '';
+        spinBtn.disabled    = true;
+        subEl.textContent   = 'Aguarde o check-in dos closers para iniciar.';
+        return;
+      }
+
+      const idx     = STATE.currentIndex % STATE.checkins.length;
+      const current = STATE.checkins[idx];
+      const closer  = CLOSERS.find(c => c.id === current.id);
+
+      nameEl.textContent  = closer ? closer.name : '—';
+      nameEl.className    = 'na-vez-name';
+      badgeEl.textContent = 'na vez';
+      badgeEl.className   = 'na-vez-badge badge-active';
+      spinBtn.disabled    = false;
+      subEl.textContent   = 'Atribua a oportunidade para ' + (closer ? closer.name : '—') + ' no CRM e então gire a roleta.';
+
+      const remaining = [];
+      for (let i = 1; i < STATE.checkins.length; i++) {
+        remaining.push(STATE.checkins[(idx + i) % STATE.checkins.length]);
+      }
+
+      let html = '<div class="queue-list"><div class="queue-label">Ordem da fila</div>';
+      html += `<div class="queue-item"><div class="q-num first">1</div><div class="q-name">${closer ? closer.name : '—'}</div><div class="q-time">na vez</div></div>`;
+      remaining.forEach((ci, i) => {
+        const cl = CLOSERS.find(c => c.id === ci.id);
+        html += `<div class="queue-item"><div class="q-num next">${i + 2}</div><div class="q-name">${cl ? cl.name : ci.id}</div><div class="q-time">${fmt(ci.time)}</div></div>`;
+      });
+      html += '</div>';
+      queueEl.innerHTML = html;
+    }
+
+    function renderLog() {
+      const el = document.getElementById('log-list');
+      if (!STATE.log || !STATE.log.length) {
+        el.innerHTML = '<div class="empty-state">Nenhuma atribuição ainda hoje.</div>';
+        return;
+      }
+      el.innerHTML = [...STATE.log].reverse().map(l => `
+      <div class="log-item">
+        <div class="log-time">${fmt(l.time)}</div>
+        <div class="log-msg"><span class="log-name">${l.name}</span> recebeu oportunidade</div>
+      </div>`).join('');
+    }
+
+    // ── Inicialização ──────────────────────────────────────────
+    STATE = loadState();
+    renderAll();
+
+    document.getElementById('sync-dot').className = 'sync-dot';
+    document.getElementById('sync-status').textContent = 'Armazenamento local · ' + nowTime();
+
+    // Atualiza o aviso de horário a cada minuto
+    setInterval(renderCheckins, 60000);
+  </script>
+</body>
+
+</html>
